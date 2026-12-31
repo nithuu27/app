@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/auth_user.dart';
+import '../../models/user_profile.dart';
+import '../../widgets/profile_avatar.dart';
 
 class _DayPlan {
   const _DayPlan(this.day, this.breakfast, this.lunch, this.dinner, this.note);
@@ -13,9 +15,10 @@ class _DayPlan {
 }
 
 class MenuScreen extends StatelessWidget {
-  const MenuScreen({super.key, required this.user});
+  const MenuScreen({super.key, required this.user, this.profile});
 
   final AuthUser user;
+  final UserProfile? profile;
 
   static const List<_DayPlan> _sampleWeek = [
     _DayPlan('Mon', 'Oats & berry bowl', 'Dal khichdi & curd', 'Paneer tikka wrap', null),
@@ -31,9 +34,15 @@ class MenuScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final firstName = user.displayName.trim().isNotEmpty
-        ? user.displayName.trim().split(RegExp(r'\s+')).first
+    final displayName = (profile?.fullName.trim().isNotEmpty == true)
+        ? profile!.fullName.trim()
+        : user.displayName.trim();
+    final firstName = displayName.isNotEmpty
+        ? displayName.split(RegExp(r'\s+')).first
         : 'there';
+    final familyLabel = (profile?.familyName.isNotEmpty == true)
+        ? profile!.familyName
+        : user.familyName;
 
     return SafeArea(
       child: ListView(
@@ -54,8 +63,8 @@ class MenuScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      user.familyName.isNotEmpty
-                          ? '${user.familyName} • 7-day balanced menu'
+                      familyLabel.isNotEmpty
+                          ? '$familyLabel • 7-day balanced menu'
                           : 'Your 7-day family menu is ready',
                       style: textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
@@ -64,13 +73,11 @@ class MenuScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              CircleAvatar(
-                backgroundColor: colors.primaryContainer,
-                foregroundColor: colors.primary,
-                child: Text(
-                  user.initials,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
+              ProfileAvatar(
+                initials: profile?.initials ?? user.initials,
+                photoBytes: profile?.photoBytes,
+                avatarPresetId: profile?.avatarPresetId,
+                radius: 22,
               ),
             ],
           ),

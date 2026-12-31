@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rainwater_calculator/app.dart';
 import 'package:rainwater_calculator/providers/auth_controller.dart';
 import 'package:rainwater_calculator/services/auth_service.dart';
+import 'package:rainwater_calculator/providers/profile_controller.dart';
 import 'package:rainwater_calculator/services/local_secure_auth_backend.dart';
+import 'package:rainwater_calculator/services/profile_repository.dart';
 import 'package:rainwater_calculator/services/session_storage.dart';
 
 AuthController _buildTestController({
@@ -28,6 +30,7 @@ void main() {
     await tester.pumpWidget(
       MealMatrxApp(
         authController: controller,
+        profileController: ProfileController(repository: InMemoryProfileRepository()),
         splashDelay: Duration.zero,
       ),
     );
@@ -89,7 +92,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Email verified'), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('profile_logout_button')));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('profile_logout_button')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byKey(const Key('profile_logout_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('confirm_logout_button')));
@@ -126,6 +133,7 @@ void main() {
     await tester.pumpWidget(
       MealMatrxApp(
         authController: controller,
+        profileController: ProfileController(repository: InMemoryProfileRepository()),
         splashDelay: Duration.zero,
       ),
     );

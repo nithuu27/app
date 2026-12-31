@@ -151,4 +151,55 @@ abstract final class Validators {
     }
     return null;
   }
+
+  static final RegExp _phoneRegex = RegExp(r'^\+?[0-9\s\-()]{7,18}$');
+
+  static String? optionalPhone(String? value) {
+    final trimmed = (value ?? '').trim();
+    if (trimmed.isEmpty) return null;
+    if (!_phoneRegex.hasMatch(trimmed)) {
+      return 'Enter a valid phone number.';
+    }
+    return null;
+  }
+
+  static String? nonNegativeAmount(String? value, {String label = 'Amount'}) {
+    final trimmed = (value ?? '').trim();
+    if (trimmed.isEmpty) return 'Enter $label.';
+    final parsed = double.tryParse(trimmed);
+    if (parsed == null || parsed < 0 || parsed > 1000000) {
+      return 'Enter a valid $label.';
+    }
+    return null;
+  }
+
+  static String? intRange(
+    String? value, {
+    required int min,
+    required int max,
+    required String label,
+  }) {
+    final trimmed = (value ?? '').trim();
+    if (trimmed.isEmpty) return 'Enter $label.';
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null || parsed < min || parsed > max) {
+      return '$label must be between $min and $max.';
+    }
+    return null;
+  }
+
+  static String? doubleRange(
+    String? value, {
+    required double min,
+    required double max,
+    required String label,
+  }) {
+    final trimmed = (value ?? '').trim();
+    if (trimmed.isEmpty) return 'Enter $label.';
+    final parsed = double.tryParse(trimmed);
+    if (parsed == null || parsed < min || parsed > max) {
+      return '$label must be between $min and $max.';
+    }
+    return null;
+  }
 }

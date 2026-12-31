@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'providers/auth_controller.dart';
+import 'providers/profile_controller.dart';
 import 'routes/app_routes.dart';
 import 'screens/auth/email_verification_screen.dart';
 import 'screens/auth/forgot_password_screen.dart';
@@ -16,10 +17,12 @@ class MealMatrxApp extends StatefulWidget {
   const MealMatrxApp({
     super.key,
     this.authController,
+    this.profileController,
     this.splashDelay = const Duration(milliseconds: 650),
   });
 
   final AuthController? authController;
+  final ProfileController? profileController;
   final Duration splashDelay;
 
   @override
@@ -30,6 +33,8 @@ class _MealMatrxAppState extends State<MealMatrxApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   late final AuthController _authController;
   late final bool _ownsController;
+  late final ProfileController _profileController;
+  late final bool _ownsProfileController;
   ThemeMode _themeMode = ThemeMode.system;
 
   @override
@@ -37,12 +42,17 @@ class _MealMatrxAppState extends State<MealMatrxApp> {
     super.initState();
     _ownsController = widget.authController == null;
     _authController = widget.authController ?? AuthController();
+    _ownsProfileController = widget.profileController == null;
+    _profileController = widget.profileController ?? ProfileController();
   }
 
   @override
   void dispose() {
     if (_ownsController) {
       _authController.dispose();
+    }
+    if (_ownsProfileController) {
+      _profileController.dispose();
     }
     super.dispose();
   }
@@ -117,11 +127,14 @@ class _MealMatrxAppState extends State<MealMatrxApp> {
             );
           case AppRoutes.home:
             return HomeShell(
-              controller: _authController,
+              authController: _authController,
+              profileController: _profileController,
               themeMode: _themeMode,
               onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
-              onLoggedOut: () =>
-                  _nav?.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false),
+              onLoggedOut: () {
+                _profileController.clearActiveUser();
+                _nav?.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+              },
             );
           case AppRoutes.splash:
           default:
