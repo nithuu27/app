@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rainwater_calculator/app.dart';
 import 'package:rainwater_calculator/providers/auth_controller.dart';
+import 'package:rainwater_calculator/providers/family_controller.dart';
 import 'package:rainwater_calculator/providers/profile_controller.dart';
 import 'package:rainwater_calculator/services/auth_service.dart';
+import 'package:rainwater_calculator/services/family_repository.dart';
 import 'package:rainwater_calculator/services/local_secure_auth_backend.dart';
 import 'package:rainwater_calculator/services/profile_repository.dart';
 import 'package:rainwater_calculator/services/session_storage.dart';
@@ -73,6 +75,7 @@ void main() {
       MealMatrxApp(
         authController: authController,
         profileController: profileController,
+        familyController: FamilyController(repository: InMemoryFamilyRepository()),
         splashDelay: Duration.zero,
       ),
     );

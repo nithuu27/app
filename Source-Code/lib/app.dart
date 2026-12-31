@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'providers/auth_controller.dart';
+import 'providers/family_controller.dart';
 import 'providers/profile_controller.dart';
 import 'routes/app_routes.dart';
 import 'screens/auth/email_verification_screen.dart';
@@ -18,11 +19,13 @@ class MealMatrxApp extends StatefulWidget {
     super.key,
     this.authController,
     this.profileController,
+    this.familyController,
     this.splashDelay = const Duration(milliseconds: 650),
   });
 
   final AuthController? authController;
   final ProfileController? profileController;
+  final FamilyController? familyController;
   final Duration splashDelay;
 
   @override
@@ -35,6 +38,8 @@ class _MealMatrxAppState extends State<MealMatrxApp> {
   late final bool _ownsController;
   late final ProfileController _profileController;
   late final bool _ownsProfileController;
+  late final FamilyController _familyController;
+  late final bool _ownsFamilyController;
   ThemeMode _themeMode = ThemeMode.system;
 
   @override
@@ -44,6 +49,8 @@ class _MealMatrxAppState extends State<MealMatrxApp> {
     _authController = widget.authController ?? AuthController();
     _ownsProfileController = widget.profileController == null;
     _profileController = widget.profileController ?? ProfileController();
+    _ownsFamilyController = widget.familyController == null;
+    _familyController = widget.familyController ?? FamilyController();
   }
 
   @override
@@ -53,6 +60,9 @@ class _MealMatrxAppState extends State<MealMatrxApp> {
     }
     if (_ownsProfileController) {
       _profileController.dispose();
+    }
+    if (_ownsFamilyController) {
+      _familyController.dispose();
     }
     super.dispose();
   }
@@ -129,10 +139,12 @@ class _MealMatrxAppState extends State<MealMatrxApp> {
             return HomeShell(
               authController: _authController,
               profileController: _profileController,
+              familyController: _familyController,
               themeMode: _themeMode,
               onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
               onLoggedOut: () {
                 _profileController.clearActiveUser();
+                _familyController.clearActiveUser();
                 _nav?.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
               },
             );

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../providers/auth_controller.dart';
+import '../../providers/family_controller.dart';
 import '../../providers/profile_controller.dart';
 import 'events_screen.dart';
+import 'family_screen.dart';
 import 'menu_screen.dart';
 import 'profile_screen.dart';
 import 'shopping_screen.dart';
@@ -12,6 +14,7 @@ class HomeShell extends StatefulWidget {
     super.key,
     required this.authController,
     required this.profileController,
+    required this.familyController,
     required this.themeMode,
     required this.onThemeModeChanged,
     required this.onLoggedOut,
@@ -19,6 +22,7 @@ class HomeShell extends StatefulWidget {
 
   final AuthController authController;
   final ProfileController profileController;
+  final FamilyController familyController;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final VoidCallback onLoggedOut;
@@ -36,9 +40,9 @@ class _HomeShellState extends State<HomeShell> {
     final user = widget.authController.user;
     if (user != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          widget.profileController.loadForUser(user.uid, force: true);
-        }
+        if (!mounted) return;
+        widget.profileController.loadForUser(user.uid, force: true);
+        widget.familyController.loadForUser(user);
       });
     }
   }
@@ -51,11 +55,19 @@ class _HomeShellState extends State<HomeShell> {
     }
 
     return ListenableBuilder(
-      listenable: widget.profileController,
+      listenable: Listenable.merge([
+        widget.profileController,
+        widget.familyController,
+      ]),
       builder: (context, _) {
         final destinations = <Widget>[
           MenuScreen(user: user, profile: widget.profileController.profile),
           const ShoppingScreen(),
+          FamilyScreen(
+            user: user,
+            profileController: widget.profileController,
+            familyController: widget.familyController,
+          ),
           const EventsScreen(),
           ProfileScreen(
             authController: widget.authController,
@@ -82,6 +94,11 @@ class _HomeShellState extends State<HomeShell> {
                 icon: Icon(Icons.shopping_basket_outlined),
                 selectedIcon: Icon(Icons.shopping_basket_rounded),
                 label: 'Shopping',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.groups_outlined),
+                selectedIcon: Icon(Icons.groups_rounded),
+                label: 'Family',
               ),
               NavigationDestination(
                 icon: Icon(Icons.celebration_outlined),
