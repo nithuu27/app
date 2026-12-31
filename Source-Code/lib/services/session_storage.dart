@@ -21,10 +21,7 @@ class SecureSessionStorage implements SessionStorage {
   SecureSessionStorage({
     FlutterSecureStorage? secureStorage,
     this._preferences,
-  }) : _secureStorage = secureStorage ??
-            const FlutterSecureStorage(
-              aOptions: AndroidOptions(encryptedSharedPreferences: true),
-            );
+  }) : _secureStorage = secureStorage ?? const FlutterSecureStorage();
 
   static const String _sessionKey = 'mealmatrx.auth.session.v1';
   static const String _onboardingKey = 'mealmatrx.onboarding.completed.v1';
