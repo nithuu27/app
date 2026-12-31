@@ -4,9 +4,11 @@ import 'package:rainwater_calculator/app.dart';
 import 'package:rainwater_calculator/providers/auth_controller.dart';
 import 'package:rainwater_calculator/services/auth_service.dart';
 import 'package:rainwater_calculator/providers/family_controller.dart';
+import 'package:rainwater_calculator/providers/meal_plan_controller.dart';
 import 'package:rainwater_calculator/providers/profile_controller.dart';
 import 'package:rainwater_calculator/services/family_repository.dart';
 import 'package:rainwater_calculator/services/local_secure_auth_backend.dart';
+import 'package:rainwater_calculator/services/meal_plan_repository.dart';
 import 'package:rainwater_calculator/services/profile_repository.dart';
 import 'package:rainwater_calculator/services/session_storage.dart';
 
@@ -34,6 +36,7 @@ void main() {
         authController: controller,
         profileController: ProfileController(repository: InMemoryProfileRepository()),
         familyController: FamilyController(repository: InMemoryFamilyRepository()),
+        mealPlanController: MealPlanController(repository: InMemoryMealPlanRepository()),
         splashDelay: Duration.zero,
       ),
     );
@@ -84,9 +87,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Authenticated home shell shown.
-    expect(find.text('Hello, Priya'), findsOneWidget);
-    expect(find.text('Menu'), findsOneWidget);
+    expect(find.textContaining('Priya'), findsWidgets);
+    expect(find.text('Dashboard'), findsOneWidget);
     expect(find.text('Shopping'), findsOneWidget);
+    expect(find.text('Family'), findsOneWidget);
     expect(find.text('Events'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
 
@@ -114,7 +118,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('login_submit')));
     await tester.tap(find.byKey(const Key('login_submit')));
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Priya'), findsOneWidget);
+    expect(find.textContaining('Priya'), findsWidgets);
   });
 
   testWidgets('Duplicate registration blocked and forgot/reset password flow works',
@@ -138,6 +142,7 @@ void main() {
         authController: controller,
         profileController: ProfileController(repository: InMemoryProfileRepository()),
         familyController: FamilyController(repository: InMemoryFamilyRepository()),
+        mealPlanController: MealPlanController(repository: InMemoryMealPlanRepository()),
         splashDelay: Duration.zero,
       ),
     );

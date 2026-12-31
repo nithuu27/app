@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../providers/auth_controller.dart';
 import '../../providers/family_controller.dart';
+import '../../providers/meal_plan_controller.dart';
 import '../../providers/profile_controller.dart';
+import 'dashboard_screen.dart';
 import 'events_screen.dart';
 import 'family_screen.dart';
-import 'menu_screen.dart';
 import 'profile_screen.dart';
 import 'shopping_screen.dart';
 
@@ -15,6 +16,7 @@ class HomeShell extends StatefulWidget {
     required this.authController,
     required this.profileController,
     required this.familyController,
+    required this.mealPlanController,
     required this.themeMode,
     required this.onThemeModeChanged,
     required this.onLoggedOut,
@@ -23,6 +25,7 @@ class HomeShell extends StatefulWidget {
   final AuthController authController;
   final ProfileController profileController;
   final FamilyController familyController;
+  final MealPlanController mealPlanController;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final VoidCallback onLoggedOut;
@@ -33,17 +36,38 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
+  String? _loadedMealScope;
 
   @override
   void initState() {
     super.initState();
+    widget.familyController.addListener(_syncMealScope);
     final user = widget.authController.user;
     if (user != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        widget.profileController.loadForUser(user.uid, force: true);
-        widget.familyController.loadForUser(user);
+        await Future.wait([
+          widget.profileController.loadForUser(user.uid, force: true),
+          widget.familyController.loadForUser(user),
+        ]);
+        if (mounted) _syncMealScope();
       });
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.familyController.removeListener(_syncMealScope);
+    super.dispose();
+  }
+
+  void _syncMealScope() {
+    final user = widget.authController.user;
+    if (user == null) return;
+    final scope = widget.familyController.family?.id ?? user.uid;
+    if (_loadedMealScope != scope) {
+      _loadedMealScope = scope;
+      widget.mealPlanController.loadForScope(scope);
     }
   }
 
@@ -58,11 +82,25 @@ class _HomeShellState extends State<HomeShell> {
       listenable: Listenable.merge([
         widget.profileController,
         widget.familyController,
+        widget.mealPlanController,
       ]),
       builder: (context, _) {
+        final currency = widget.familyController.family?.currencyCode ??
+            widget.profileController.profile?.currencyCode ??
+            'INR';
+
         final destinations = <Widget>[
-          MenuScreen(user: user, profile: widget.profileController.profile),
-          const ShoppingScreen(),
+          DashboardScreen(
+            user: user,
+            profile: widget.profileController.profile,
+            family: widget.familyController.family,
+            mealPlanController: widget.mealPlanController,
+            onOpenTab: (index) => setState(() => _selectedIndex = index),
+          ),
+          ShoppingScreen(
+            mealPlanController: widget.mealPlanController,
+            currencyCode: currency,
+          ),
           FamilyScreen(
             user: user,
             profileController: widget.profileController,
@@ -86,9 +124,9 @@ class _HomeShellState extends State<HomeShell> {
                 setState(() => _selectedIndex = index),
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.restaurant_menu_outlined),
-                selectedIcon: Icon(Icons.restaurant_menu_rounded),
-                label: 'Menu',
+                icon: Icon(Icons.dashboard_outlined),
+                selectedIcon: Icon(Icons.dashboard_rounded),
+                label: 'Dashboard',
               ),
               NavigationDestination(
                 icon: Icon(Icons.shopping_basket_outlined),
